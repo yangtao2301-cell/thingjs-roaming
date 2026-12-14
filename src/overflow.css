@@ -1,0 +1,23 @@
+.roaming-overflow-scroll {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.roaming-overflow-scroll > span {
+  display: inline-block;
+  width: max-content;
+}
+
+.roaming-overflow-scroll--active {
+  text-align: left;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 12px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 12px), transparent);
+}
+
+.roaming-overflow-scroll--active > span {
+  animation: roaming-overflow-scroll 5s ease-in-out 1s infinite alternate;
+}
+
+@keyframes roaming-overflow-scroll {
+  to { transform: translateX(calc(-1 * var(--roaming-overflow-scroll-distance))); }
+}

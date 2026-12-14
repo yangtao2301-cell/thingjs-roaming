@@ -1,0 +1,56 @@
+<svg viewBox="0 0 70 75.1177" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="70.000000" height="75.117676" fill="none" customFrame="#000000">
+	<defs>
+		<linearGradient id="paint_linear_110" x1="35" x2="35" y1="0" y2="70" gradientUnits="userSpaceOnUse">
+			<stop stop-color="rgb(24,167,255)" offset="0" stop-opacity="1" />
+			<stop stop-color="rgb(170,233,255)" offset="1" stop-opacity="1" />
+		</linearGradient>
+		<g id="pixso_custom_effect_33">
+			<effect x="0.000000" y="7.294117" visibility="visible" fill="rgb(0,48,77)" fill-opacity="0.300000012" effectType="dropShadow" stdDeviation="1.82352936" radius="0" />
+			<effect visibility="visible" effectType="backgroundBlur" saturation="0" stdDeviation="40.1176491" />
+		</g>
+		<filter id="filter_33" width="65.647461" height="71.117676" x="2.176270" y="4.000000" filterUnits="userSpaceOnUse" customEffect="url(#pixso_custom_effect_33)" color-interpolation-filters="sRGB">
+			<feFlood flood-opacity="0" result="BackgroundImageFix" />
+			<feColorMatrix result="hardAlpha" in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0 " />
+			<feOffset dx="0.000000" dy="7.294117" in="hardAlpha" />
+			<feGaussianBlur stdDeviation="0.607843101" />
+			<feComposite k2="-1" k3="1" in2="hardAlpha" operator="out" />
+			<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0.188235 0 0 0 0 0.301961 0 0 0 0.3 0 " />
+			<feBlend result="effect_dropShadow_1" in2="BackgroundImageFix" mode="normal" />
+			<feBlend result="shape" in="SourceGraphic" in2="effect_dropShadow_1" mode="normal" />
+		</filter>
+		<clipPath id="outline_mask_1" transform="matrix(1,0,0,1,-2.17627,-4)">
+			<path d="M66 14C66 8.47715 61.5228 4 56 4L14 4C8.47715 4 4 8.47715 4 14L4 56C4 61.5228 8.47715 66 14 66L56 66C61.5228 66 66 61.5228 66 56L66 14Z" fill="rgb(255,255,255)" fill-rule="evenodd" />
+		</clipPath>
+		<radialGradient id="paint_radial_0" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(67.5356,0,0,61.8996,35,66.0002)">
+			<stop stop-color="rgb(255,255,255)" offset="0.0229007639" stop-opacity="1" />
+			<stop stop-color="rgb(60,196,255)" offset="0.233328506" stop-opacity="1" />
+			<stop stop-color="rgb(34,143,255)" offset="0.575365901" stop-opacity="1" />
+			<stop stop-color="rgb(24,122,255)" offset="0.992366433" stop-opacity="0.200000003" />
+		</radialGradient>
+		<radialGradient id="paint_radial_1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(72.8641,0,0,72.864,35,66.0003)">
+			<stop stop-color="rgb(100,225,232)" offset="0" stop-opacity="1" />
+			<stop stop-color="rgb(24,242,255)" offset="1" stop-opacity="0" />
+		</radialGradient>
+		<clipPath id="clipPath_12">
+			<rect width="40.000000" height="40.000000" x="15.000000" y="15.000000" fill="rgb(255,255,255)" />
+		</clipPath>
+	</defs>
+	<g id="组合 3347">
+		<rect id="矩形 1280" width="70.000000" height="70.000000" x="0.000000" y="0.000000" rx="11.746032" opacity="0.200000003" fill="rgb(255,255,255)" />
+		<rect id="矩形 1280" width="68.449524" height="68.449524" x="0.775238" y="0.775238" rx="10.970794" opacity="0.200000003" stroke="url(#paint_linear_110)" stroke-opacity="0" stroke-width="1.550476" />
+		<g data-pixso-skip-parse="true">
+			<foreignObject width="65.647461" height="71.117676" x="2.176270" y="4.000000">
+				<div xmlns="http://www.w3.org/1999/xhtml" style="-webkit-backdrop-filter:blur(20.058825px);width:100%;backdrop-filter:blur(20.058825px);height:100%;clip-path:url(#outline_mask_1);" />
+			</foreignObject>
+		</g>
+		<g filter="url(#filter_33)">
+			<rect id="矩形 1284" width="62.000000" height="62.000000" x="4.000000" y="4.000000" rx="10.000000" fill="url(#paint_radial_0)" />
+			<rect id="矩形 1284" width="59.500000" height="59.500000" x="5.250000" y="5.250000" rx="8.750000" stroke="rgb(255,255,255)" stroke-width="2.500000" />
+			<rect id="矩形 1284" width="59.500000" height="59.500000" x="5.250000" y="5.250000" rx="8.750000" stroke="url(#paint_radial_1)" stroke-width="2.500000" />
+		</g>
+		<g id="svg 5" clip-path="url(#clipPath_12)" customFrame="url(#clipPath_12)">
+			<rect id="svg 5" width="40.000000" height="40.000000" x="15.000000" y="15.000000" />
+			<path id="矢量 2159" d="M17.5205 37.9099L52.5151 19.8989L43.2709 50.0157L32.9707 45.3135L28.6043 50.0157L28.6043 43.6341L48.1487 23.9295L24.7977 41.6189L17.5205 37.9099L17.5205 37.9099Z" fill="rgb(255,255,255)" fill-opacity="0.899999976" fill-rule="nonzero" />
+		</g>
+	</g>
+</svg>
