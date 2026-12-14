@@ -2,9 +2,11 @@
 
 面向 ThingJS 的路线编辑器和播放器。构建产物内置 Vue 运行时、图标和样式，可从原生 JS、Vue 或 React 初始化。项目提供已就绪的 ThingJS app 和业务回调。
 
+本项目采用 [MIT 许可证](./LICENSE)。构建产物包含 Vue 和 Element Plus 图标，详见[第三方许可声明](./THIRD_PARTY_NOTICES.md)。ThingJS 引擎和业务底座由接入项目提供，授权及数据访问权限由各自的平台管理。
+
 ## 安装
 
-本地开发时在接入项目执行 `npm install E:/Project/thingjs-roaming`。远程仓库同步后，有权限的项目可使用以下命令。版本固定时在地址末尾加上 `#提交哈希`。
+安装 Node.js 和 Git 后，在业务项目根目录执行以下命令。公开仓库支持匿名读取，无需 GitHub 账号。要固定版本，可在地址末尾加上 `#提交哈希`。
 
 ```sh
 npm install git+https://github.com/yangtao2301-cell/thingjs-roaming.git
