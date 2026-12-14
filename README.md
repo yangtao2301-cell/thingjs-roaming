@@ -2,17 +2,38 @@
 
 Vue 3 + TypeScript 漫游源码组件。业务仓库持有完整子包，可以直接改界面、交互、采集与存储。通过 pnpm Workspace 引用，开发和生产均由宿主编译源码。
 
-## 引入业务仓库
+## 快速开始
 
-在标准组件仓库使用 Codex，明确目标业务目录。例如：
+在 Codex 打开**业务项目**，按顺序分别发送以下三段提示词。无需手动克隆组件仓库。完整步骤、跳过条件和排错方法见[漫游组件接入指南](docs/漫游组件接入指南.md)，可将该文件单独发给团队成员。
 
-> $thingjs-component-monorepo 将当前漫游组件源码迁入指定的 Vue 业务仓库，保留已有定制并验证源码构建。
+**① 首次安装用户级技能**。已有可用的迁移技能可跳过。
+
+```text
+请使用 $skill-installer 将以下技能安装到当前用户的 Codex 技能目录：
+https://github.com/yangtao2301-cell/thingjs-roaming/tree/main/.agents/skills/thingjs-component-monorepo
+```
+
+**② 引入源码**。确认技能可用后，在同一业务项目新会话中发送。
+
+```text
+$thingjs-component-monorepo
+请从默认 GitHub 仓库引入漫游组件到当前业务项目，保留已有定制，交付接入和审查技能及根目录指南，暂不修改业务页面。
+```
+
+**③ 接入页面**。引入成功后新建会话。
+
+```text
+$thingjs-roaming-integration
+请在主场景接入漫游，复用已有场景和业务能力。说明缺失的业务回调、实际存储模式和验证结果。
+```
+
+## 手动引入业务仓库（可选）
 
 手动操作时按以下顺序执行。
 
 1. 将 src、package.json、tsconfig.json、测试、文档、许可证及第三方声明放在业务项目的 `packages/thingjs-roaming/`。不复制 Git 目录、依赖目录、标准仓库的锁文件或工作区配置。用 UPSTREAM.md 记录初始来源与版本。已有子包先比较差异，保留项目修改。
 2. 在宿主 pnpm-workspace.yaml 的 packages 中追加 `packages/*`。保留独立浏览器测试时，也将 `packages/thingjs-roaming/tests/host` 加入工作区匹配规则。在实际消费应用的 dependencies 下声明 `"thingjs-roaming": "workspace:*"`。使用业务根锁文件。Vue 3.5+ 与宿主共享，确保构建器支持 TypeScript 和 Vue 单文件组件。JavaScript 页面仍可直接 import。
-3. 合并 .agents/skills 下的 thingjs-roaming-integration 和 thingjs-roaming-audit 到业务根同名目录。保留本地定制和相关资源。通用迁移、组件开发技能在标准仓库维护。
+3. 合并 .agents/skills 下的 thingjs-roaming-integration 和 thingjs-roaming-audit 到业务根同名目录，并把 `docs/漫游组件接入指南.md` 放入业务根 docs 目录。保留本地定制和相关资源。
 4. 从业务根运行 `pnpm install`，然后按项目脚本运行 `pnpm dev` 和 `pnpm build`。开发时直接编辑子包源码，验证热更新和生产预览。与业务工程一起提交源文件、工作区配置和锁文件。
 
 ## 接入与个性化修改
