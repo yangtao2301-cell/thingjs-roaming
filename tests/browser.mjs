@@ -26,8 +26,13 @@ try {
     const { Roaming } = await import('/index.js')
     let rows = []
     window.log = []
+    const campus = { id: '1', type: 'Campus', name: '园区' }
     const options = {
-      app: { camera: { position: [1, 2, 3], target: [0, 0, 0], stopFlying() {} } },
+      app: {
+        level: { current: campus },
+        query: () => [campus],
+        camera: { position: [1, 2, 3], target: [0, 0, 0], stopFlying() {} },
+      },
       coreIns: {
         Api: {
           getTwinsObjectData: () => ({ 'R[]': rows }),
@@ -40,7 +45,10 @@ try {
       },
       storage: { enabled: true, tag: 'R', sceneCode: 's', businessKey: 'k' },
       ui: { entry: { container: '#tools' } },
-      capture: { level: false },
+      capture: {
+        theme: { capture: () => ({ id: 'overview', name: '总览' }), restore() {} },
+        popups: { capture: () => [], close() {}, types: {} },
+      },
       playback: { transitionMs: 0, stayMs: 400 },
       events: {
         onPause: () => log.push('pause'),

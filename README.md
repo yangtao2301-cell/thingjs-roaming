@@ -98,7 +98,9 @@ pnpm dev
 
 在组件仓库运行 `npm run verify`。验证通过后，回到本地链接的业务项目运行 `pnpm exec thingjs-roaming update` 和 `pnpm exec thingjs-roaming status`，重新验证原问题。
 
-## 最小接入
+## 默认接入
+
+每个点位默认采集主题、层级、相机 position 和 target、弹窗。以下 store、switchTheme、panels 由项目提供，按实际弹窗类型注册处理函数，无弹窗时 currentPopups 为 []。
 
 ```js
 import { Roaming } from 'thingjs-roaming'
@@ -106,7 +108,21 @@ import 'thingjs-roaming/style.css'
 
 const roaming = new Roaming({
   app,
-  capture: { level: false }
+  capture: {
+    camera: true,
+    level: true,
+    theme: {
+      capture: () => store.currentTheme,
+      restore: (theme, signal) => switchTheme(theme.id, theme.subTheme, signal)
+    },
+    popups: {
+      capture: () => store.currentPopups,
+      close: signal => panels.closeAll(signal),
+      types: {
+        building: { open: (_, params, signal) => panels.building(params, signal) }
+      }
+    }
+  }
 })
 await roaming.ready
 roaming.open()
@@ -114,9 +130,13 @@ roaming.open()
 
 在 HTTPS 或 localhost 中运行，新增路线和点位使用浏览器 crypto.randomUUID。离开页面时调用 `roaming.destroy()`。默认关闭底座存储，无需传入 coreIns 和 storage。路线仅保存在当前实例内，刷新页面或销毁实例后丢失。旧项目省略 enabled 但传入 sceneCode 或 businessKey 时仍按底座配置校验。新接入请显式设置开关，详见[存储迁移和回归案例](docs/integration-cases/001-storage.md)。点击纸飞机打开面板，选中点位并采集当前状态，再保存。编辑面板可直接预览当前完整草稿。
 
+### 旧项目迁移
+
+省略主题或弹窗配置会在初始化时报错。升级时补齐回调并重新采集缺少字段的旧点位。相机的 position 和 target 都必须是三个有限数字组成的数组。若明确只需相机，可传入 `capture: { theme: false, level: false, popups: false }`。主题和弹窗也兼容原有的 `{ enabled: false }`。
+
 ## 项目配置
 
-以下示例中 store、api、panels 和业务方法均由项目提供。未配置的主题、弹窗和自定义项保持关闭。相机、层级默认开启。关闭的字段不参与采集、发布判断和恢复。
+以下示例中 store、api、panels 和业务方法均由项目提供。相机、层级默认开启。主题和弹窗需要业务回调，自定义项按需添加。关闭的字段不参与采集、发布判断和恢复。
 
 ```js
 const options = {

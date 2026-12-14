@@ -48,24 +48,27 @@ export interface Options {
   ui?: { container?: Container; editable?: boolean; entry?: { visible?: boolean } } & Partial<
     Record<Region, { container?: Container; style?: Style }>
   >
-  capture?: {
+  capture: {
     camera?: boolean
     level?: boolean | Source
-    theme?: Source
+    theme: false | { enabled: false } | Source
     custom?: Record<string, Source>
-    popups?: {
-      enabled?: boolean
-      capture(): Async<Popup[]>
-      close(signal: AbortSignal): Async<void>
-      types: Record<
-        string,
-        {
-          name?: string
-          request?(params: Params, signal: AbortSignal): Async<any>
-          open(data: any, params: Params, signal: AbortSignal): Async<void>
+    popups:
+      | false
+      | { enabled: false }
+      | {
+          enabled?: boolean
+          capture(): Async<Popup[]>
+          close(signal: AbortSignal): Async<void>
+          types: Record<
+            string,
+            {
+              name?: string
+              request?(params: Params, signal: AbortSignal): Async<any>
+              open(data: any, params: Params, signal: AbortSignal): Async<void>
+            }
+          >
         }
-      >
-    }
   }
   events?: {
     onReady?(): void

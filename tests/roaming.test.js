@@ -8,9 +8,30 @@ const step = { id: '1', groupId: 'default', name: '<A&B>', transitionMs: 0, stay
 function app() {
   return { camera: { ...structuredClone(camera), control: { enable: true }, stopFlying() {} } }
 }
+test('默认要求主题和弹窗，完整点位包含层级和相机双向量', async () => {
+  const a = app()
+  a.level = { current: { type: 'Campus', id: 1 } }
+  const theme = { capture: () => 'overview', restore() {} }
+  const popups = { capture: () => [], close() {}, types: {} }
+  assert.throws(() => createCapture(a), /capture.theme.*capture.popups/)
+  assert.throws(() => createCapture(a, { theme }), /capture.popups/)
+  assert.throws(() => createCapture(a, { popups }), /capture.theme/)
+  const fields = createCapture(a, { theme, popups })
+  const state = await fields.capture()
+  assert.deepEqual(state, {
+    theme: 'overview',
+    level: { type: 'Campus', id: '1', parentId: null },
+    camera,
+    popups: [],
+  })
+  assert.ok(fields.complete(state))
+  for (const key of ['position', 'target']) {
+    assert.ok(!fields.complete({ ...state, camera: { ...camera, [key]: undefined } }))
+  }
+})
 test('相机独立采集，快照与场景隔离', async () => {
   const a = app(),
-    fields = createCapture(a, { level: false, theme: { enabled: false } })
+    fields = createCapture(a, { level: false, theme: { enabled: false }, popups: false })
   const state = await fields.capture()
   a.camera.position[0] = 9
   assert.deepEqual(state, { camera })
@@ -64,7 +85,9 @@ test('暂停继续及停止，迟到的接口不打开弹窗，恢复相机控�
   let opened = false
   const fields = createCapture(a, {
     level: false,
+    theme: false,
     popups: {
+      capture: () => [],
       close() {},
       types: {
         p: {
@@ -110,7 +133,7 @@ test('JRM 新增、富文本转义、更新草稿保留发布、删除和旧版�
   const db = createStorage(
     core,
     { tag: 'R', sceneCode: 'S', businessKey: 'K', dataField: 'D' },
-    createCapture(app(), { level: false }).canPublish,
+    createCapture(app(), { level: false, theme: false, popups: false }).canPublish,
   )
   const draft = createDraft()
   draft.steps = [step]

@@ -9,11 +9,34 @@ function readLevel(app) {
     parentId: level.parent ? String(level.parent.id) : null,
   }
 }
+function validVector(value) {
+  return Array.isArray(value) && value.length === 3 && [0, 1, 2].every((i) => Number.isFinite(value[i]))
+}
+
 export function createCapture(app, options = {}) {
   const camera = options.camera !== false
   const level = options.level === undefined ? true : options.level?.enabled !== false && options.level
-  const theme = options.theme && options.theme.enabled !== false && options.theme
-  const popups = options.popups && options.popups.enabled !== false && options.popups
+  const theme = options.theme?.enabled === false ? false : options.theme
+  const popups = options.popups?.enabled === false ? false : options.popups
+  const missing = []
+  function requireMethods(key, source, methods) {
+    for (const method of methods) {
+      if (typeof source?.[method] !== 'function') missing.push('capture.' + key + '.' + method)
+    }
+  }
+  if (theme !== false) requireMethods('theme', theme, ['capture', 'restore'])
+  if (level !== true && level !== false) requireMethods('level', level, ['capture', 'restore'])
+  if (popups !== false) {
+    requireMethods('popups', popups, ['capture', 'close'])
+    if (!popups?.types || typeof popups.types !== 'object' || Array.isArray(popups.types)) {
+      missing.push('capture.popups.types')
+    } else {
+      for (const [type, handler] of Object.entries(popups.types)) {
+        requireMethods('popups.types.' + type, handler, ['open'])
+      }
+    }
+  }
+  if (missing.length) throw new TypeError('漫游采集配置缺失或无效：' + missing.join('、'))
   const custom = Object.entries(options.custom || {}).filter(([, item]) => item.enabled !== false)
   async function capture() {
     const state = {}
@@ -31,7 +54,7 @@ export function createCapture(app, options = {}) {
     return (
       (!theme || step.theme != null) &&
       (!level || step.level != null) &&
-      (!camera || step.camera != null) &&
+      (!camera || (validVector(step.camera?.position) && validVector(step.camera?.target))) &&
       (!popups || Array.isArray(step.popups)) &&
       custom.every(([key]) => Object.hasOwn(step.custom || {}, key))
     )

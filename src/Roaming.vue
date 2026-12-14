@@ -1,6 +1,5 @@
 <script setup>
 import { ref, shallowRef, onUnmounted, onUpdated, watch, computed, reactive } from 'vue'
-import { createCapture } from './capture'
 import { createDraft, createStorage } from './storage'
 import { createPlayer } from './player'
 import PanelTitle from './PanelTitle.vue'
@@ -9,10 +8,9 @@ import { Edit, Delete } from '@element-plus/icons-vue'
 import diamondBlue from './assets/StatusTable-diamond-blue.png'
 import labelPoint from './assets/label-point.svg'
 import { vOverflowScroll } from './overflowScroll.js'
-const { options } = defineProps(['options'])
+const { options, fields } = defineProps(['options', 'fields'])
 const { app, coreIns, ui = {}, playback = {}, events = {} } = options
 const editable = ui.editable !== false
-const fields = createCapture(app, options.capture)
 const { canPublish, complete } = fields
 const { persistent, loadRoaming, saveRoaming } = createStorage(coreIns, options.storage, canPublish)
 const store = reactive({ roamingEditorOpen: false, roamingPlaying: false })
