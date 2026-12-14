@@ -1,8 +1,10 @@
-export function createDraft() {
+import type { Draft, Options, RouteRecord, Saved, Step } from './types'
+type CanPublish = (route: { steps: Step[] }) => boolean
+export function createDraft(): Draft {
   return { name: '园区漫游', groups: [{ id: 'default', name: '默认线路' }], steps: [] }
 }
 
-function readRoute(content) {
+function readRoute(content: string): RouteRecord {
   if (content.startsWith('<h3>')) {
     const sections = [...content.matchAll(/<pre[^>]*>([\s\S]*?)<\/pre>/g)].map((match) =>
       JSON.parse(match[1].replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&')),
@@ -18,10 +20,10 @@ function readRoute(content) {
   return JSON.parse(json)
 }
 
-function formatRoute(route) {
-  const code = (value) =>
+function formatRoute(route: RouteRecord) {
+  const code = (value: unknown) =>
     JSON.stringify(value, null, 2).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-  const block = (title, description, value) =>
+  const block = (title: string, description: string, value: unknown) =>
     `<h3>${title}</h3><p>${description}</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere">${code(value)}</pre>`
   return (
     block('路线信息', '路线标识、名称、排序和更新时间。', {
@@ -35,7 +37,7 @@ function formatRoute(route) {
   )
 }
 
-function decode(content) {
+function decode(content: string) {
   const route = readRoute(content)
   if (route.schemaVersion !== 4) {
     for (const step of [...route.steps, ...(route.published || [])]) {
@@ -45,15 +47,15 @@ function decode(content) {
   return route
 }
 
-function createMemoryStorage(canPublish) {
-  let saved = { draft: createDraft(), records: [] }
+function createMemoryStorage(canPublish: CanPublish) {
+  let saved: Saved = { draft: createDraft(), records: [] }
   return {
     persistent: false,
     async loadRoaming() {
       return structuredClone(saved)
     },
-    async saveRoaming(draft) {
-      const snapshot = JSON.parse(JSON.stringify(draft))
+    async saveRoaming(draft: Draft) {
+      const snapshot: Draft = JSON.parse(JSON.stringify(draft))
       const records = snapshot.groups.map((group) => {
         const steps = snapshot.steps.filter((step) => step.groupId === group.id)
         const old = saved.records.find((item) => item.group.id === group.id)
@@ -65,7 +67,11 @@ function createMemoryStorage(canPublish) {
   }
 }
 
-export function createStorage(coreIns, storage, canPublish) {
+export function createStorage(
+  coreIns: Options['coreIns'],
+  storage: Options['storage'],
+  canPublish: CanPublish,
+) {
   const enabled = storage?.enabled
   if (enabled !== undefined && typeof enabled !== 'boolean')
     throw new TypeError('storage.enabled 必须是布尔值')
@@ -73,15 +79,15 @@ export function createStorage(coreIns, storage, canPublish) {
   const legacy = storage && ('sceneCode' in storage || 'businessKey' in storage)
   if (enabled === false || (enabled === undefined && !legacy)) return createMemoryStorage(canPublish)
   if (!coreIns) throw new Error('启用底座存储需要提供 coreIns')
-  const { tag = 'MAN_YOU_PEI_ZHI', dataField = 'PEIZHISHUJU', businessKey, sceneCode } = storage
+  const { tag = 'MAN_YOU_PEI_ZHI', dataField = 'PEIZHISHUJU', businessKey, sceneCode } = storage ?? {}
   if (!sceneCode || !businessKey) throw new Error('启用底座存储需要提供 sceneCode 和 businessKey')
   const prefix = sceneCode + '|' + businessKey + '|'
-  function requestJrmData(url, data) {
+  function requestJrmData(url: string, data: unknown) {
     if (coreIns.Api.request?.request) return coreIns.Api.request.request({ url, method: 'post', data })
     return coreIns.Request.post(url, data)
   }
-  async function loadRoaming() {
-    const response = await coreIns.Api.getTwinsObjectData([tag])
+  async function loadRoaming(): Promise<Saved> {
+    const response: Record<string, Record<string, string>[]> = await coreIns.Api.getTwinsObjectData([tag])
     if (!response) throw new Error('未查询到漫游对象，请检查底座对象及查询权限')
     const records = (response[`${tag}[]`] || [])
       .filter((item) => item.UniqueCode.startsWith(prefix))
@@ -90,7 +96,7 @@ export function createStorage(coreIns, storage, canPublish) {
         needsFormat: !item[dataField].startsWith('<h3>'),
         ...decode(item[dataField]),
       }))
-      .sort((a, b) => a.order - b.order)
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
     const draft = records.length
       ? {
           name: '园区漫游',
@@ -101,8 +107,8 @@ export function createStorage(coreIns, storage, canPublish) {
     return { draft, records }
   }
 
-  async function saveRoaming(draft, previous) {
-    const deletedIds = []
+  async function saveRoaming(draft: Draft, previous: Saved) {
+    const deletedIds: string[] = []
     for (const old of previous.records) {
       if (!draft.groups.some((group) => group.id === old.group.id)) {
         await requestJrmData('/twinx/jrm/delete', { uuid: old.uuid })
@@ -128,7 +134,10 @@ export function createStorage(coreIns, storage, canPublish) {
         published: canPublish({ steps }) ? steps : (old?.published ?? null),
         updatedAt: new Date().toISOString(),
       }
-      const record = { UniqueCode: prefix + group.id, [dataField]: formatRoute(route) }
+      const record: Record<string, string | undefined> = {
+        UniqueCode: prefix + group.id,
+        [dataField]: formatRoute(route),
+      }
       if (old) record.uuid = old.uuid
       await requestJrmData(old ? '/twinx/jrm/put' : '/twinx/jrm/post', { tag, [tag]: record })
     }

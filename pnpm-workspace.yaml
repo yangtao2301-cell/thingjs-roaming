@@ -1,0 +1,4 @@
+packages:
+  - tests/host
+allowBuilds:
+  esbuild: true

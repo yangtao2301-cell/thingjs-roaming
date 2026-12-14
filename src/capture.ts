@@ -1,4 +1,6 @@
-function readLevel(app) {
+import type { Options, Snapshot, Step, Source } from './types'
+type PopupSource = Exclude<Options['capture']['popups'], false | { enabled: false }>
+function readLevel(app: Options['app']) {
   let level = app.level.current
   while (level && !['Campus', 'Building', 'Floor'].includes(level.type)) level = level.parent
   if (!level) return null
@@ -9,17 +11,23 @@ function readLevel(app) {
     parentId: level.parent ? String(level.parent.id) : null,
   }
 }
-function validVector(value) {
+function validVector(value: unknown) {
   return Array.isArray(value) && value.length === 3 && [0, 1, 2].every((i) => Number.isFinite(value[i]))
 }
 
-export function createCapture(app, options = {}) {
+export function createCapture(app: Options['app'], options: Partial<Options['capture']> = {}) {
   const camera = options.camera !== false
-  const level = options.level === undefined ? true : options.level?.enabled !== false && options.level
-  const theme = options.theme?.enabled === false ? false : options.theme
-  const popups = options.popups?.enabled === false ? false : options.popups
-  const missing = []
-  function requireMethods(key, source, methods) {
+  const level =
+    typeof options.level === 'object' && options.level?.enabled === false
+      ? false
+      : options.level === undefined
+        ? true
+        : options.level
+  const theme = (options.theme && options.theme.enabled === false ? false : options.theme) as Source | false
+  const popups = (options.popups && options.popups.enabled === false ? false : options.popups) as
+    PopupSource | false
+  const missing: string[] = []
+  function requireMethods(key: string, source: Record<string, unknown> | undefined, methods: string[]) {
     for (const method of methods) {
       if (typeof source?.[method] !== 'function') missing.push('capture.' + key + '.' + method)
     }
@@ -38,8 +46,8 @@ export function createCapture(app, options = {}) {
   }
   if (missing.length) throw new TypeError('漫游采集配置缺失或无效：' + missing.join('、'))
   const custom = Object.entries(options.custom || {}).filter(([, item]) => item.enabled !== false)
-  async function capture() {
-    const state = {}
+  async function capture(): Promise<Snapshot> {
+    const state: Snapshot = {}
     if (theme) state.theme = await theme.capture()
     if (level) state.level = level === true ? readLevel(app) : await level.capture()
     if (camera) state.camera = { position: [...app.camera.position], target: [...app.camera.target] }
@@ -50,7 +58,7 @@ export function createCapture(app, options = {}) {
     }
     return JSON.parse(JSON.stringify(state))
   }
-  function complete(step) {
+  function complete(step: Snapshot) {
     return (
       (!theme || step.theme != null) &&
       (!level || step.level != null) &&
@@ -59,7 +67,7 @@ export function createCapture(app, options = {}) {
       custom.every(([key]) => Object.hasOwn(step.custom || {}, key))
     )
   }
-  function canPublish({ steps }) {
+  function canPublish({ steps }: { steps: Step[] }) {
     return (
       steps.length > 0 &&
       steps.every(

@@ -1,19 +1,33 @@
 import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
-import { createServer } from 'node:http'
-import { readFileSync } from 'node:fs'
-const server = createServer((req, res) => {
-  const asset = { '/index.js': 'text/javascript', '/style.css': 'text/css' }[req.url]
-  res.setHeader('Content-Type', asset || 'text/html')
-  res.end(
-    asset
-      ? readFileSync('dist' + req.url)
-      : '<link rel="stylesheet" href="/style.css"><div id="tools"></div>',
-  )
-})
+import { build, createServer, preview } from 'vite'
+import vue from '@vitejs/plugin-vue'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
+
+const production = process.argv.includes('--production')
+const outDir = mkdtempSync(join(tmpdir(), 'roaming-build-'))
+const config = {
+  root: 'tests/host',
+  configFile: false,
+  plugins: [vue()],
+  logLevel: 'error',
+  optimizeDeps: { include: ['vue', 'thingjs-roaming > @element-plus/icons-vue'] },
+  build: { outDir, emptyOutDir: false },
+  server: { host: '127.0.0.1', port: 0, open: false },
+  preview: { host: '127.0.0.1', port: 0, open: false },
+}
 const browser = await chromium.launch({ channel: 'chrome', headless: true })
+let server
 try {
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  if (production) {
+    await build(config)
+    server = await preview(config)
+  } else {
+    server = await createServer(config)
+    await server.listen()
+  }
   const page = await browser.newPage({ viewport: { width: 1440, height: 960 } })
   page.setDefaultTimeout(3500)
   const errors = []
@@ -21,9 +35,9 @@ try {
     errors.push(e)
     console.error(e)
   })
-  await page.goto('http://127.0.0.1:' + server.address().port)
+  await page.goto(server.resolvedUrls.local[0])
+  await page.waitForFunction(() => !!window.Roaming)
   await page.evaluate(async () => {
-    const { Roaming } = await import('/index.js')
     let rows = []
     window.log = []
     const campus = { id: '1', type: 'Campus', name: '园区' }
@@ -67,6 +81,22 @@ try {
     local.open()
     window.localRoaming = local
   })
+  await page.locator('.roaming-entry img').evaluate((img) => img.decode())
+  assert.equal(await page.locator('.roaming-entry').evaluate((el) => getComputedStyle(el).width), '70px')
+  const newPoint = page.getByRole('button', { name: /新增站点/ }).first()
+  await newPoint.click()
+  assert.equal(await page.locator('.station-row').count(), 2)
+  await page.locator('.station-name').last().fill('临时点位')
+  const handle = await page.locator('.drag-handle').last().boundingBox()
+  const firstRow = await page.locator('.station-row').first().boundingBox()
+  await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(firstRow.x + 20, firstRow.y + 3, { steps: 6 })
+  await page.mouse.up()
+  assert.equal(await page.locator('.station-name').first().inputValue(), '临时点位')
+  assert.equal(await page.locator('.station-drag-preview').count(), 0)
+  await page.getByRole('button', { name: '删除临时点位' }).click()
+  await page.locator('.station-row').first().click()
   await page.getByRole('button', { name: '采集当前状态', exact: true }).click()
   await page.getByRole('button', { name: '保存配置', exact: true }).click()
   await page.getByText('已保存并发布（仅当前实例有效）').waitFor()
@@ -116,8 +146,9 @@ try {
   )
   assert.equal(await page.locator('.roaming-entry').count(), 0)
   assert.deepEqual(errors, [])
-  console.log('Chrome UI passed')
+  console.log(production ? 'Production UI passed' : 'Development UI passed')
 } finally {
   await browser.close()
-  server.close()
+  await server?.close()
+  rmSync(outDir, { recursive: true, force: true })
 }

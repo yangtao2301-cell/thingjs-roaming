@@ -1,0 +1,4 @@
+interface:
+  display_name: "ThingJS 组件源码引入"
+  short_description: "将公共组件源码纳入业务仓库，验证工作区依赖、源码联调和生产构建"
+  default_prompt: "用 $thingjs-component-monorepo 将指定组件源码引入业务项目并保留已有定制。"

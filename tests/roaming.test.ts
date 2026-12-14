@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createCapture } from '../src/capture.js'
-import { createPlayer } from '../src/player.js'
-import { createStorage, createDraft } from '../src/storage.js'
+import { createCapture } from '../src/capture.ts'
+import { createPlayer } from '../src/player.ts'
+import { createStorage, createDraft } from '../src/storage.ts'
 const camera = { position: [1, 2, 3], target: [0, 0, 0] }
 const step = { id: '1', groupId: 'default', name: '<A&B>', transitionMs: 0, stayMs: 0, camera }
 function app() {

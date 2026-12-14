@@ -1,11 +1,25 @@
-export function createPlayer(app, fields, onStep, onProgress, playback = {}) {
+import type { createCapture } from './capture'
+import type { Options, PlayRoute } from './types'
+
+export function createPlayer(
+  app: Options['app'],
+  fields: ReturnType<typeof createCapture>,
+  onStep: (index: number) => void,
+  onProgress?: (ms: number) => void,
+  playback: Options['playback'] = {},
+) {
   const { camera, level, theme, popups, custom } = fields
-  let controller
+  let controller: AbortController | null = null
   let paused = false
-  let wake
-  let interrupt
-  const wait = (ms, signal, onPause, reportProgress) =>
-    new Promise((resolve, reject) => {
+  let wake: (() => void) | null = null
+  let interrupt: (() => void) | null = null
+  const wait = (
+    ms: number,
+    signal: AbortSignal,
+    onPause?: () => void,
+    reportProgress?: (left: number) => void,
+  ) =>
+    new Promise<number>((resolve, reject) => {
       signal.throwIfAborted()
       const deadline = performance.now() + ms
       const remainingTime = () => Math.min(ms, Math.max(1, deadline - performance.now()))
@@ -20,7 +34,7 @@ export function createPlayer(app, fields, onStep, onProgress, playback = {}) {
         cleanup()
         reject(signal.reason)
       }
-      const finish = (remaining) => {
+      const finish = (remaining: number) => {
         cleanup()
         reportProgress?.(remaining)
         resolve(remaining)
@@ -34,16 +48,16 @@ export function createPlayer(app, fields, onStep, onProgress, playback = {}) {
         }
       }
     })
-  async function waitForResume(signal) {
+  async function waitForResume(signal: AbortSignal) {
     while (paused) {
       signal.throwIfAborted()
-      await new Promise((resolve) => {
+      await new Promise<void>((resolve) => {
         wake = resolve
       })
     }
     signal.throwIfAborted()
   }
-  async function settle(signal) {
+  async function settle(signal: AbortSignal) {
     const deadline = Date.now() + 30000
     do {
       signal.throwIfAborted()
@@ -51,11 +65,11 @@ export function createPlayer(app, fields, onStep, onProgress, playback = {}) {
       if (Date.now() > deadline) throw new Error('场景相机切换超时')
     } while (app.camera.isFlying)
   }
-  async function play(config) {
+  async function play(config: PlayRoute) {
     controller = new AbortController()
     const { signal } = controller
     const previousInput = playback.lockCamera && app.camera.control.enable
-    const cancelled = new Promise((resolve) =>
+    const cancelled = new Promise<never[]>((resolve) =>
       signal.addEventListener('abort', () => resolve([]), { once: true }),
     )
     try {
@@ -95,13 +109,13 @@ export function createPlayer(app, fields, onStep, onProgress, playback = {}) {
           }
           for (const [key, item] of custom) {
             await waitForResume(signal)
-            await Promise.race([item.restore(step.custom[key], signal), cancelled])
+            await Promise.race([item.restore(step.custom![key], signal), cancelled])
           }
           await waitForResume(signal)
           const pending =
             popups &&
             Promise.all(
-              step.popups.map(async ({ type, params }) => {
+              step.popups!.map(async ({ type, params }) => {
                 const popup = popups.types[type]
                 try {
                   const data = await popup.request?.(params, signal)
@@ -114,12 +128,12 @@ export function createPlayer(app, fields, onStep, onProgress, playback = {}) {
           if (camera) {
             let time = step.transitionMs
             if (time === 0) {
-              app.camera.position = [...step.camera.position]
-              app.camera.target = [...step.camera.target]
+              app.camera.position = [...step.camera!.position]
+              app.camera.target = [...step.camera!.target]
             } else {
               while (time > 0) {
                 await waitForResume(signal)
-                app.camera.flyTo({ position: step.camera.position, target: step.camera.target, time })
+                app.camera.flyTo({ position: step.camera!.position, target: step.camera!.target, time })
                 time = await wait(
                   time,
                   signal,

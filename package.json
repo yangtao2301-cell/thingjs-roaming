@@ -1,49 +1,31 @@
 {
   "name": "thingjs-roaming",
+  "private": true,
   "version": "0.1.0",
   "license": "MIT",
   "type": "module",
-  "main": "./dist/index.js",
-  "types": "./src/index.d.ts",
   "exports": {
-    ".": {
-      "types": "./src/index.d.ts",
-      "import": "./dist/index.js"
-    },
-    "./style.css": "./dist/style.css"
+    ".": "./src/index.ts",
+    "./style.css": "./src/overflow.css"
   },
-  "bin": {
-    "thingjs-roaming": "./bin/cli.mjs"
-  },
-  "files": [
-    "bin/cli.mjs",
-    ".agents/skills/thingjs-roaming-integration",
-    ".agents/skills/thingjs-roaming-audit",
-    "docs",
-    "dist",
-    "src",
-    "THIRD_PARTY_NOTICES.md"
-  ],
   "scripts": {
-    "build": "vite build",
-    "verify": "npm test && npm run test:browser && npm run test:consumer",
-    "test:consumer": "node tests/consumer.mjs",
-    "test": "node --test tests/*.test.js",
-    "test:browser": "npm run build && node tests/browser.mjs"
+    "type-check": "vue-tsc --noEmit",
+    "test": "node --test tests/*.test.ts",
+    "test:browser": "node tests/browser.mjs && node tests/browser.mjs --production",
+    "verify": "pnpm type-check && pnpm test && pnpm test:browser"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  },
+  "dependencies": {
+    "@element-plus/icons-vue": "2.3.2"
   },
   "devDependencies": {
-    "@vitejs/plugin-vue": "5.2.4",
-    "vue": "3.5.42",
-    "vite": "6.4.3",
-    "@element-plus/icons-vue": "2.3.2",
-    "sass": "1.97.3",
-    "typescript": "^5.9.3",
-    "playwright-core": "^1.54.0",
-    "prettier": "3.9.6"
-  },
-  "description": "ThingJS 场景漫游、路线编辑与 JRM 存储",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/yangtao2301-cell/thingjs-roaming.git"
+    "vue": "3.5.40",
+    "@vitejs/plugin-vue": "6.0.8",
+    "vite": "7.3.6",
+    "typescript": "5.9.3",
+    "vue-tsc": "2.2.12",
+    "playwright-core": "1.66.0"
   }
 }

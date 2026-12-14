@@ -1,0 +1,9 @@
+{
+  "name": "roaming-test-host",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "thingjs-roaming": "workspace:*",
+    "vue": "3.5.40"
+  }
+}

@@ -1,9 +1,9 @@
 type Async<T> = T | Promise<T>
 type Params = Record<string, any>
 type Container = string | HTMLElement
-type Region = 'entry' | 'player' | 'editor'
-type Style = Partial<CSSStyleDeclaration>
-type Source<T = any> = {
+export type Region = 'entry' | 'player' | 'editor'
+export type Style = import('vue').CSSProperties
+export type Source<T = any> = {
   enabled?: boolean
   name?: string
   capture(): Async<T>
@@ -83,8 +83,7 @@ export interface Options {
     onError?(error: Error): void
   }
 }
-export class Roaming {
-  constructor(options: Options)
+export interface RoamingAPI {
   readonly ready: Promise<void>
   open(): void
   close(): void
@@ -98,3 +97,28 @@ export class Roaming {
   setStyle(key: Region, style: Style): void
   destroy(): void
 }
+
+export interface Group {
+  id: string
+  name: string
+}
+export interface Draft {
+  name: string
+  groups: Group[]
+  steps: Step[]
+}
+export interface RouteRecord {
+  group: Group
+  steps: Step[]
+  published: Step[] | null
+  uuid?: string
+  order?: number
+  needsFormat?: boolean
+  updatedAt?: string
+  schemaVersion?: number
+}
+export interface Saved {
+  draft: Draft
+  records: RouteRecord[]
+}
+export type PlayRoute = Group & { steps: Step[] }

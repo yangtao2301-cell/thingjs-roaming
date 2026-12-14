@@ -1,6 +1,6 @@
 <!-- 通用面板小标题：六边形图标 + 标题背景条 -->
 
-<script setup>
+<script setup lang="ts">
 defineProps({
   title: {
     type: String,

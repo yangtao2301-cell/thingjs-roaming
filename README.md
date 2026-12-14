@@ -1,104 +1,34 @@
 # thingjs-roaming
 
-面向 ThingJS 的路线编辑器和播放器。构建产物内置 Vue 运行时、图标和样式，可从原生 JS、Vue 或 React 初始化。项目提供已就绪的 ThingJS app 和业务回调。
+Vue 3 + TypeScript 漫游源码组件。业务仓库持有完整子包，可以直接改界面、交互、采集与存储。通过 pnpm Workspace 引用，开发和生产均由宿主编译源码。
 
-本项目采用 [MIT 许可证](./LICENSE)。构建产物包含 Vue 和 Element Plus 图标，详见[第三方许可声明](./THIRD_PARTY_NOTICES.md)。ThingJS 引擎和业务底座由接入项目提供，授权及数据访问权限由各自的平台管理。
+## 引入业务仓库
 
-## 安装
+在标准组件仓库使用 Codex，明确目标业务目录。例如：
 
-安装 Node.js 和 Git 后，在业务项目根目录执行以下命令。公开仓库支持匿名读取，无需 GitHub 账号。要固定版本，可在地址末尾加上 `#提交哈希`。
+> $thingjs-component-monorepo 将当前漫游组件源码迁入指定的 Vue 业务仓库，保留已有定制并验证源码构建。
 
-```sh
-npm install git+https://github.com/yangtao2301-cell/thingjs-roaming.git
-```
+手动操作时按以下顺序执行。
 
-## 在 Codex 中使用接入技能
+1. 将 src、package.json、tsconfig.json、测试、文档、许可证及第三方声明放在业务项目的 `packages/thingjs-roaming/`。不复制 Git 目录、依赖目录、标准仓库的锁文件或工作区配置。用 UPSTREAM.md 记录初始来源与版本。已有子包先比较差异，保留项目修改。
+2. 在宿主 pnpm-workspace.yaml 的 packages 中追加 `packages/*`。保留独立浏览器测试时，也将 `packages/thingjs-roaming/tests/host` 加入工作区匹配规则。在实际消费应用的 dependencies 下声明 `"thingjs-roaming": "workspace:*"`。使用业务根锁文件。Vue 3.5+ 与宿主共享，确保构建器支持 TypeScript 和 Vue 单文件组件。JavaScript 页面仍可直接 import。
+3. 合并 .agents/skills 下的 thingjs-roaming-integration 和 thingjs-roaming-audit 到业务根同名目录。保留本地定制和相关资源。通用迁移、组件开发技能在标准仓库维护。
+4. 从业务根运行 `pnpm install`，然后按项目脚本运行 `pnpm dev` 和 `pnpm build`。开发时直接编辑子包源码，验证热更新和生产预览。与业务工程一起提交源文件、工作区配置和锁文件。
 
-安装组件后，在业务项目根目录按包管理器选择一条命令。安装依赖本身不会修改项目的技能目录。
+## 接入与个性化修改
 
-```sh
-pnpm exec thingjs-roaming init
-# npm 项目
-npm exec -- thingjs-roaming init
-```
+在业务项目中开新会话，可直接使用以下提示词。
 
-在 Codex 中打开该项目，输入 `$thingjs-roaming-integration 帮我接入漫游功能`。如果列表没有刷新，重启 Codex。也可输入 `$thingjs-roaming-audit 检查当前项目` 做只读审查。团队共享时，将两个技能目录连同子目录和各自的 `.thingjs-roaming.sha256` 一起提交。
+- `$thingjs-roaming-integration 帮我在主场景接入漫游，复用已有楼层、主题和设备弹窗。`
+- `$thingjs-roaming-integration 直接修改子包播放器样式，与本项目工具栏保持一致，保留暂停和停止行为。`
+- `$thingjs-roaming-audit 只读复核定制结果，检查采集、播放、数据兼容和页面销毁，列出未验证项。`
 
-- `pnpm exec thingjs-roaming status` 检查技能与已安装组件是否一致。缺失或不一致时返回非零退出码。
-- 升级组件后运行 `pnpm exec thingjs-roaming update` 同步随包提供的技能。遇到本地修改或缺少校验记录时会保留原文件，确认可覆盖后再加 `--force`。
-- 仅个人跨项目使用时，可在以上命令末尾加 `--global`，目标为 `~/.agents/skills/`。建议在项目级和用户级中选一种，避免重复显示。
-
-## 从零接入与独立验收
-
-以下以 Vue 3 项目 `thingjs-demo-tree` 为例。两个仓库放在同一父目录，业务项目使用 pnpm，已有可运行的 ThingJS 主场景。新项目可直接开始。已有接入的项目建议在独立测试分支验证，保留现有业务代码和路线数据。
-
-### 1. 安装本地组件
-
-从两个仓库的父目录开始执行。组件入口指向 `dist`，修改组件源码后需要重新构建。
-
-```sh
-cd thingjs-roaming
-npm ci
-npm run build
-cd ../thingjs-demo-tree
-pnpm install
-pnpm add "thingjs-roaming@link:../thingjs-roaming"
-```
-
-本地链接用于联调。团队部署时改用可访问的 Git 版本，并固定到已验证的提交。
-
-### 2. 安装并检查两个技能
-
-在业务项目根目录继续执行。
-
-```sh
-pnpm exec thingjs-roaming init
-pnpm exec thingjs-roaming status
-```
-
-确认 `.agents/skills/` 下有 `thingjs-roaming-integration` 和 `thingjs-roaming-audit`，且 `status` 返回成功。已有旧版技能时按上节说明运行 `update`。
-
-### 3. 用新会话接入主场景
-
-在 Codex 中打开业务项目，新建会话。为了验证技能能否自行识别项目，只提供业务目标，先不指定文件、初始化位置或实现方式。
-
-> $thingjs-roaming-integration 帮我在当前项目的主场景中接入漫游功能。
-
-检查接入结果是否复用了已就绪的 app、说明了存储模式，并在场景销毁前释放漫游实例。让接入会话完成自查、修复和复验。
-
-在示例项目中执行以下命令。若开发服务已启动，直接打开现有页面。
-
-```sh
-pnpm type-check
-pnpm build
-pnpm dev
-```
-
-使用 localhost 或 HTTPS 打开主场景，确认只有一个漫游入口。用临时草稿采集两个不同视角，预览并中途停止，检查相机控制是否恢复。离开页面再返回，确认入口无残留或重复。内存模式重建实例后路线应消失。底座模式仅在获准的测试环境保存测试路线，重建实例后核对能否重新读取。
-
-### 4. 另开会话独立审查
-
-在同一业务项目新建会话，保留代码改动，无需复制上个会话的结论。
-
-> $thingjs-roaming-audit 帮我全面检查当前项目的漫游功能接入情况，给出审查结果和存在的问题，暂时不要修改代码。
-
-核对报告中的文件位置、触发条件和验证证据。将已确认的问题交回接入会话修复，再重复相关验收。单独记录因权限、接口或运行环境无法验证的部分。
-
-### 5. 分轮增加业务能力
-
-基础验收通过后，按项目需要逐轮发送以下提示。每轮复验通过后再继续，方便定位问题来源。
-
-1. 帮我实现漫游过程中楼层状态的采集和恢复。
-2. 帮我实现漫游过程中已有设备详情弹窗的采集和恢复。
-3. 分析当前项目还有哪些业务状态适合纳入漫游，给出接入建议，暂时不要修改代码。
-
-楼层切换后核对目标楼层和视角。弹窗核对设备、内容及展示顺序，并在请求返回前停止播放，确认迟到的响应不会重新打开弹窗。
-
-### 6. 将现场问题带回组件仓库
-
-保留组件版本、最小复现步骤、预期与实际表现、脱敏日志和审查结论。参考[存储兼容案例](docs/integration-cases/001-storage.md)，将通用问题记录到 `docs/integration-cases/`。组件缺陷补回归测试，接入失误更新接入技能，漏检问题补审查判据。
-
-在组件仓库运行 `npm run verify`。验证通过后，回到本地链接的业务项目运行 `pnpm exec thingjs-roaming update` 和 `pnpm exec thingjs-roaming status`，重新验证原问题。
+| 修改目标 | 源码入口 |
+| --- | --- |
+| 挂载、入口、编辑器、播放器 | [根组件](src/Roaming.vue)、[入口](src/RoamingEntry.vue)、[编辑器](src/RoamingEditor.vue)、[编辑器样式](src/editor.css)、[播放器](src/RoamingPlayer.vue) |
+| 编辑流程、拖拽、滚动 | [状态和操作](src/useRoaming.ts)、[拖拽](src/useDrag.ts)、[滚动条](src/useScrollbar.ts) |
+| 快照、播放、持久化 | [采集](src/capture.ts)、[播放引擎](src/player.ts)、[存储](src/storage.ts) |
+| 对外调用和类型 | [入口](src/index.ts)、[类型](src/types.ts) |
 
 ## 默认接入
 
@@ -208,8 +138,17 @@ roaming.setStyle('entry', { left: '16px', top: '60px' })
 const snapshot = await roaming.capture()
 ```
 
-面板方法为 open、close。播放中可调用 pause、resume、stop。reload 会丢弃未保存的编辑，恢复当前实例上次保存的内容，启用底座后则重新读取底座数据。setStyle 支持 entry、editor、player。回调包括 onReady、onEditorChange、onSave、onPlay、onStepChange、onPause、onResume、onStop、onComplete、onError。参数见 [类型声明](src/index.d.ts)。
+面板方法为 open、close。播放中可调用 pause、resume、stop。reload 会丢弃未保存的编辑，恢复当前实例上次保存的内容，启用底座后则重新读取底座数据。setStyle 支持 entry、editor、player。回调包括 onReady、onEditorChange、onSave、onPlay、onStepChange、onPause、onResume、onStop、onComplete、onError。参数见 [类型声明](src/types.ts)。
 
-## 开发
+## 标准仓库验证
 
-使用 Node 22.18+。执行 `npm ci` 和 `npm run verify`，依次验证单元与 CLI 测试、构建、浏览器行为、实际打包与离线安装、类型快照和审查脚本。浏览器测试依赖本机 Chrome，使用模拟场景和模拟底座。执行 npm run build 后将 dist 与源码一起提交，Git 安装无需在接入项目重新编译。
+使用 Node 22.18+、pnpm 和本机 Chrome。根目录执行以下命令。
+
+```sh
+pnpm install --frozen-lockfile
+pnpm verify
+```
+
+verify 执行 Vue 严格类型检查、核心行为测试，以及开发服务和生产构建的浏览器验证。tests/host 是通过 workspace:* 引用源码的自动化测试宿主，使用模拟相机和底座。生产测试产物在临时目录生成并清理。
+
+真实项目需另测跨楼层、弹窗请求中途停止、离开重进和授权环境下的持久化。变更业务契约时同步更新类型、测试和对应技能。通用问题可按[存储兼容案例](docs/integration-cases/001-storage.md)记录。
