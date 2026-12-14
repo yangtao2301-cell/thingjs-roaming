@@ -14,7 +14,7 @@ const { app, coreIns, ui = {}, playback = {}, events = {} } = options
 const editable = ui.editable !== false
 const fields = createCapture(app, options.capture)
 const { canPublish, complete } = fields
-const { loadRoaming, saveRoaming } = createStorage(coreIns, options.storage, canPublish)
+const { persistent, loadRoaming, saveRoaming } = createStorage(coreIns, options.storage, canPublish)
 const store = reactive({ roamingEditorOpen: false, roamingPlaying: false })
 const target = (key) => ui[key]?.container ?? ui.container ?? document.body
 const styles = reactive({})
@@ -332,9 +332,10 @@ async function save() {
     )
     saved.value = await saveRoaming(draft.value, saved.value)
     events.onSave?.(getRoutes())
-    message.value = canPublish({ steps: activeSteps.value })
+    const status = canPublish({ steps: activeSteps.value })
       ? '已保存并发布'
       : '草稿已保存；步骤采集完整且时间有效后可发布'
+    message.value = persistent ? status : status + '（仅当前实例有效）'
   })
 }
 function getRoutes() {

@@ -34,8 +34,15 @@ export interface Route {
 }
 export interface Options {
   app: any
-  coreIns: any
-  storage: { tag?: string; dataField?: string; sceneCode: string; businessKey: string }
+  coreIns?: any
+  storage?: {
+    /** 省略时兼容旧版场景与业务标识配置，显式 false 始终使用内存。 */
+    enabled?: boolean
+    tag?: string
+    dataField?: string
+    sceneCode?: string
+    businessKey?: string
+  }
   debug?: boolean
   playback?: { transitionMs?: number; stayMs?: number; loop?: boolean; lockCamera?: boolean }
   ui?: { container?: Container; editable?: boolean; entry?: { visible?: boolean } } & Partial<

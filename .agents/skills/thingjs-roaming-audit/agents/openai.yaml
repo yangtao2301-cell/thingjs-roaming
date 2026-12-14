@@ -1,0 +1,4 @@
+interface:
+  display_name: "ThingJS 漫游接入检查"
+  short_description: "检查项目能否接入 thingjs-roaming，定位配置与生命周期问题"
+  default_prompt: "用 $thingjs-roaming-audit 检查当前项目，给出接入结论、代码依据和最小修改建议。"

@@ -138,3 +138,43 @@ test('JRM 新增、富文本转义、更新草稿保留发布、删除和旧版�
     { type: 'gate', params: { objectId: 'a' } },
   ])
 })
+
+test('默认存储隔离实例，未完成的草稿保留上次发布内容', async () => {
+  const canPublish = ({ steps }) => steps.length > 0
+  const db = createStorage(undefined, undefined, canPublish)
+  const { draft } = await db.loadRoaming()
+  draft.steps.push(step)
+  await db.saveRoaming(draft)
+  draft.steps = []
+  assert.deepEqual((await db.loadRoaming()).draft.steps, [step])
+  const saved = await db.saveRoaming(draft)
+  assert.deepEqual(saved.records[0].published, [step])
+  assert.deepEqual(saved.draft.steps, [])
+  for (const storage of [{}, { enabled: false }]) {
+    const other = createStorage({}, storage, canPublish)
+    assert.deepEqual((await other.loadRoaming()).records, [])
+  }
+})
+
+test('底座开关优先于旧配置，缺失参数不可静默回退', async () => {
+  const keys = { sceneCode: 'S', businessKey: 'K' }
+  let reads = 0
+  const core = {
+    Api: {
+      getTwinsObjectData() {
+        reads++
+        return {}
+      },
+    },
+  }
+  for (const enabled of [true, undefined, false]) {
+    const db = createStorage(core, { ...keys, enabled })
+    assert.equal(db.persistent, enabled !== false)
+    await db.loadRoaming()
+  }
+  assert.equal(reads, 2)
+  assert.throws(() => createStorage(null, keys), /coreIns/)
+  assert.throws(() => createStorage(core, { sceneCode: 'S' }), /businessKey/)
+  assert.throws(() => createStorage(core, { enabled: true }), /sceneCode/)
+  assert.throws(() => createStorage(core, { enabled: 'false' }), /boolean|布尔/)
+})

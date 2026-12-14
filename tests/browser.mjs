@@ -38,7 +38,7 @@ try {
           },
         },
       },
-      storage: { tag: 'R', sceneCode: 's', businessKey: 'k' },
+      storage: { enabled: true, tag: 'R', sceneCode: 's', businessKey: 'k' },
       ui: { entry: { container: '#tools' } },
       capture: { level: false },
       playback: { transitionMs: 0, stayMs: 400 },
@@ -49,15 +49,37 @@ try {
         onStop: () => log.push('stop'),
       },
     }
-    window.create = () => new Roaming(options)
-    window.r = create()
+    window.create = (legacy = false) => {
+      const storage = { ...options.storage }
+      if (legacy) delete storage.enabled
+      return new Roaming({ ...options, storage })
+    }
+    const local = new Roaming({ app: options.app, capture: options.capture })
+    await local.ready
+    local.open()
+    window.localRoaming = local
+  })
+  await page.getByRole('button', { name: '采集当前状态', exact: true }).click()
+  await page.getByRole('button', { name: '保存配置', exact: true }).click()
+  await page.getByText('已保存并发布（仅当前实例有效）').waitFor()
+  assert.equal(
+    await page.evaluate(async () => {
+      await localRoaming.reload()
+      const published = localRoaming.getRoutes()[0].published
+      localRoaming.destroy()
+      return published
+    }),
+    true,
+  )
+  await page.evaluate(async () => {
+    window.r = create(true)
     await r.ready
   })
   await page.locator('#tools .roaming-entry').click()
   const click = (name) => page.getByRole('button', { name, exact: true }).click()
   await click('采集当前状态')
   await click('保存配置')
-  await page.getByText('已保存并发布').waitFor()
+  await page.getByText('已保存并发布', { exact: true }).waitFor()
   assert.equal(await page.evaluate(() => r.getRoutes()[0].published), true)
   await page.evaluate(() => r.setStyle('editor', { left: '20px' }))
   assert.equal((await page.locator('.roaming-capture').boundingBox()).x, 20)
@@ -74,6 +96,17 @@ try {
   })
   assert.deepEqual(await page.evaluate(() => log), ['pause', 'resume', 'stop', 'complete'])
   assert.equal(await page.locator('.roaming-entry,.roaming-capture,.roaming-playback').count(), 0)
+  assert.equal(
+    await page.evaluate(async () => {
+      const next = create()
+      await next.ready
+      const published = next.getRoutes()[0].published
+      next.destroy()
+      return published
+    }),
+    true,
+  )
+  assert.equal(await page.locator('.roaming-entry').count(), 0)
   assert.deepEqual(errors, [])
   console.log('Chrome UI passed')
 } finally {

@@ -44,11 +44,37 @@ function decode(content) {
   }
   return route
 }
-export function createStorage(
-  coreIns,
-  { tag = 'MAN_YOU_PEI_ZHI', dataField = 'PEIZHISHUJU', businessKey, sceneCode },
-  canPublish,
-) {
+
+function createMemoryStorage(canPublish) {
+  let saved = { draft: createDraft(), records: [] }
+  return {
+    persistent: false,
+    async loadRoaming() {
+      return structuredClone(saved)
+    },
+    async saveRoaming(draft) {
+      const snapshot = JSON.parse(JSON.stringify(draft))
+      const records = snapshot.groups.map((group) => {
+        const steps = snapshot.steps.filter((step) => step.groupId === group.id)
+        const old = saved.records.find((item) => item.group.id === group.id)
+        return { group, steps, published: canPublish({ steps }) ? steps : (old?.published ?? null) }
+      })
+      saved = { draft: snapshot, records }
+      return structuredClone(saved)
+    },
+  }
+}
+
+export function createStorage(coreIns, storage, canPublish) {
+  const enabled = storage?.enabled
+  if (enabled !== undefined && typeof enabled !== 'boolean')
+    throw new TypeError('storage.enabled 必须是布尔值')
+  // 旧版没有 enabled，传入业务标识时继续使用底座，配置不全时明确报错。
+  const legacy = storage && ('sceneCode' in storage || 'businessKey' in storage)
+  if (enabled === false || (enabled === undefined && !legacy)) return createMemoryStorage(canPublish)
+  if (!coreIns) throw new Error('启用底座存储需要提供 coreIns')
+  const { tag = 'MAN_YOU_PEI_ZHI', dataField = 'PEIZHISHUJU', businessKey, sceneCode } = storage
+  if (!sceneCode || !businessKey) throw new Error('启用底座存储需要提供 sceneCode 和 businessKey')
   const prefix = sceneCode + '|' + businessKey + '|'
   function requestJrmData(url, data) {
     if (coreIns.Api.request?.request) return coreIns.Api.request.request({ url, method: 'post', data })
@@ -112,5 +138,5 @@ export function createStorage(
     return loaded
   }
 
-  return { loadRoaming, saveRoaming }
+  return { persistent: true, loadRoaming, saveRoaming }
 }
